@@ -1,5 +1,8 @@
+const crypto = require("crypto");
 const flagService = require("./flagService");
 const CryptoUtil = require("../lib/cryptoUtil");
+
+const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET;
 
 const ADMIN_DASHBOARD = {
   status: "operational",
@@ -10,17 +13,23 @@ const ADMIN_DASHBOARD = {
 };
 
 function verifyAdminToken(rawToken) {
-  if (!rawToken) {
-    return { status: 401, body: { error: "Authorization header required" } };
-  }
+  if (!rawToken) return { status: 401, body: { error: "Authorization header required" } };
   const header = CryptoUtil.parseJwtHeader(rawToken);
-  if (!header) {
-    return { status: 401, body: { error: "Malformed token" } };
+  if (!header) return { status: 401, body: { error: "Malformed token" } };
+  if (!header.alg || header.alg.toLowerCase() === "none" || header.alg !== "HS256") {
+    return { status: 403, body: { error: "Invalid token signature" } };
   }
-  if (header.alg === "none" || header.alg === "NONE") {
-    return { status: 200, body: ADMIN_DASHBOARD };
+  if (!ADMIN_JWT_SECRET) return { status: 403, body: { error: "Invalid token signature" } };
+  const parts = rawToken.split(".");
+  if (parts.length !== 3) return { status: 401, body: { error: "Malformed token" } };
+  const [headerB64, payloadB64, signatureB64] = parts;
+  const expectedSig = crypto.createHmac("sha256", ADMIN_JWT_SECRET).update(`${headerB64}.${payloadB64}`).digest("base64url");
+  const providedSigBuf = Buffer.from(signatureB64);
+  const expectedSigBuf = Buffer.from(expectedSig);
+  if (providedSigBuf.length !== expectedSigBuf.length || !crypto.timingSafeEqual(providedSigBuf, expectedSigBuf)) {
+    return { status: 403, body: { error: "Invalid token signature" } };
   }
-  return { status: 403, body: { error: "Invalid token signature" } };
+  return { status: 200, body: ADMIN_DASHBOARD };
 }
 
 module.exports = { verifyAdminToken };
