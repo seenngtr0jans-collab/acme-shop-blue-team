@@ -9,12 +9,12 @@ const VALUES = Object.fromEntries(
 );
 
 const GRADER_KEYS = {
-  FLAG1: "FLAG1",
-  FLAG2: "FLAG2",
-  FLAG3: "FLAG3",
-  FLAG4: "FLAG4",
-  FLAG5: "FLAG5",
-  FLAG6: "FLAG6",
+  FLAG1: "SEEN_FLAG{e2e74fe46c2b7d7be47b001c8cacab1b}",
+  FLAG2: "SEEN_FLAG{de7d38a2eaf3ccd7ae0bdf3b40056a18}",
+  FLAG3: "SEEN_FLAG{9301f885666e544a93703048d8009b5f}",
+  FLAG4: "SEEN_FLAG{6a500dc226904bea88be786f77d54edd}",
+  FLAG5: "SEEN_FLAG{07de8063fa0ec0e41b649539902f8453}",
+  FLAG6: "SEEN_FLAG{3831e9cdef129822e3fef11d5b00c6ef}",
 };
 
 class FlagService {
